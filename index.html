@@ -81,7 +81,7 @@ html,body{background:#ecebe6}
 .lab.night .flowc,.lab.night .ecg{stroke:var(--uran);filter:drop-shadow(0 0 4px var(--uran))}
 .lab.night .dripc{fill:var(--uran);stroke:var(--uran)}
 .d{opacity:var(--lamp);transition:opacity .7s}
-.num{font-family:"Archivo",sans-serif;font-weight:600;font-size:10.5px;fill:var(--ink);text-anchor:middle;transition:fill .2s}
+.num{font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:10px;letter-spacing:.02em;fill:var(--ink);text-anchor:middle;transition:fill .2s}
 .note{font-family:"Archivo",sans-serif;font-size:8px;fill:var(--mid)}
 
 .hot{cursor:pointer;outline:none}
@@ -369,9 +369,13 @@ function box(x0,x1,y0,y1,z0,z1){
 function patch(ox,oz,r,y0,y1,w){const a=[],b=[];for(let i=0;i<=8;i++){const ph=-w+2*w*i/8,nx=Math.sin(ph),nz=-Math.cos(ph);
   if(nx*sA+nz*cA<-.05){a.push(pr(ox+r*nx,y1,oz+r*nz));b.push(pr(ox+r*nx,y0,oz+r*nz))}}
   return a.length<2?null:poly(a.concat(b.reverse()),1)}
-function callout(o,n,ax,ay,az,tx,ty,tz){const a=pr(ax,ay,az),t=pr(tx,ty,tz);
-  o.push(["ln thin dash",poly([a,t])]);o.push(["ln bgf co",circ(a[0],a[1],9)]);o.num=[n,a[0],a[1]+3.8];
-  if(bb){bb[0]=Math.min(bb[0],a[0]-9);bb[1]=Math.min(bb[1],a[1]-9);bb[2]=Math.max(bb[2],a[0]+9);bb[3]=Math.max(bb[3],a[1]+9)}}
+/* 부품 표기: 「01 – In」 같은 고정폭 라벨 + 점선 지시선 */
+const SYM={1:"In",2:"Br",3:"Pr",4:"Un"};
+function callout(o,n,ax,ay,az,tx,ty,tz){const a=pr(ax,ay,az),t=pr(tx,ty,tz),w=25,h=7.5;
+  o.push(["ln thin dash",poly([a,t])]);
+  o.push(["bgf co","M"+f(a[0]-w)+" "+f(a[1]-h)+"h"+(2*w)+"v"+(2*h)+"h"+(-2*w)+"Z"]);
+  o.num=[String(n).padStart(2,"0")+" \u2013 "+(SYM[n]||""),a[0],a[1]+3.5];
+  if(bb){bb[0]=Math.min(bb[0],a[0]-w);bb[1]=Math.min(bb[1],a[1]-h);bb[2]=Math.max(bb[2],a[0]+w);bb[3]=Math.max(bb[3],a[1]+h)}}
 
 const FP=(()=>{const p=[];for(let i=0;i<=14;i++){const th=-Math.PI/2+i/14*(Math.PI/2+1.333);p.push([34*Math.cos(th),88+34*Math.sin(th)])}p.push([8,160],[10,160],[10,165]);return p})();
 const TP=(()=>{const p=[[-120,166],[-120,182]];for(let i=1;i<=6;i++){const a=Math.PI-i/6*Math.PI/2;p.push([-108+12*Math.cos(a),182+12*Math.sin(a)])}
@@ -389,14 +393,14 @@ const PARTS={
     return o},
   ooc(){const o=lathe(78,40,[[18,0],[18,34],[10,44],[10,50],[8,50],[8,60],[6,60],[6,74],[4,80],[0,82]],{liq:30});
     const p=patch(78,40,18,8,24,.75);if(p)o.push(["ln bgf thin",p]);
-    callout(o,4,104,104,40,90,84,40);return o},
+    callout(o,4,112,122,40,88,86,40);return o},
   prom(){const o=lathe(140,45,[[16,0],[16,4]]);
     o.push(["ln",poly([pr(140,4,45),pr(140,150,45)])]);
     o.push(...box(86,194,150,228,25,65));
     if(cA>.05){o.push(["ln",poly([pr(94,162,25),pr(186,162,25),pr(186,218,25),pr(94,218,25)],1)]);
       o.push(["ln ecg",poly(ECG.map(p=>pr(p[0],p[1]+4,25)))]);
       const k1=pr(100,156,25),k2=pr(110,156,25);o.push(["ln thin",circ(k1[0],k1[1],2.4)+circ(k2[0],k2[1],2.4)])}
-    callout(o,3,72,240,45,88,226,45);return o},
+    callout(o,3,140,248,45,140,229,45);return o},
   info(){const o=[];
     o.push(...box(-98,-58,0,5,-14,14));
     o.push(["ln",poly([pr(-78,5,0),pr(-78,215,0)])+poly([pr(-78,54,0),pr(-100,54,0)])+poly([pr(-78,140,0),pr(-112,140,0)])]);
@@ -421,7 +425,7 @@ const PARTS={
   broker(){const o=lathe(30,-24,[[28,0],[28,64],[26,70],[16,82],[16,96],[20,96],[20,108]],{liq:58,lc:"liq2"});
     const p=patch(30,-24,28,14,50,.8);if(p)o.push(["ln bgf",p]);
     if(cA>.25){const q=(ph,y)=>pr(30+28.3*Math.sin(ph),y,-24-28.3*Math.cos(ph));o.push(["ln thin",poly([q(0,42),q(.26,33),q(0,24),q(-.26,33)],1)])}
-    callout(o,2,70,112,-24,54,96,-24);return o},
+    callout(o,2,46,136,-24,38,110,-24);return o},
   banner(){const o=[];
     const L=(x,z)=>poly([pr(x,0,z),pr(x,44,z)]);
     o.push(["ln",L(110,2)+L(186,2)]);
