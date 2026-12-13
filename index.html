@@ -47,6 +47,18 @@ html,body{background:#ecebe6}
 #fig3d{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 #fig3d.grab{cursor:grabbing}
 #fig3d{-webkit-touch-callout:none}
+/* 도면 네 모서리의 인쇄물 가이드선 */
+.meta text{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.04em;fill:var(--ink);opacity:.72;transition:fill .9s}
+.meta-dot{fill:var(--ink);opacity:.72;transition:fill .9s}
+.lab.night .meta-dot{fill:var(--uran);opacity:1;filter:drop-shadow(0 0 4px var(--uran))}
+.meta.hot-now .meta-dot{fill:var(--iod);opacity:1}
+.guide{fill:none;stroke:var(--ink);stroke-width:1;stroke-linecap:square;pointer-events:none;transition:stroke .9s}
+/* 도면 뒤 모눈종이: 잔눈 3%, 굵은 눈(5칸마다)은 겹쳐서 5% */
+.lab{--g1:rgba(21,21,21,0.03);--g2:rgba(21,21,21,0.021)}
+.lab.night{--g1:rgba(233,233,225,0.028);--g2:rgba(233,233,225,0.016)}
+#fig3d{background-image:linear-gradient(var(--g2) 1px,transparent 1px),linear-gradient(90deg,var(--g2) 1px,transparent 1px),
+    linear-gradient(var(--g1) 1px,transparent 1px),linear-gradient(90deg,var(--g1) 1px,transparent 1px);
+  background-size:50px 50px,50px 50px,10px 10px,10px 10px;background-position:center top}
 #fig3d g:not(.hot){pointer-events:none}
 .rim{stroke-width:1.7}
 /* 플라스크를 길게 누르면 달아오름 */
@@ -245,11 +257,16 @@ body.night .pm-item:nth-child(even) .pm-text::before{background:var(--iod);box-s
 
   <p class="drag">좌우로 끌면 돌아가요</p>
   <div class="fig">
-   <svg id="fig3d" viewBox="0 0 400 380" role="group" aria-label="증류 장치 도면. 좌우로 끌면 돌아가고, 번호가 붙은 부품을 누르면 이동합니다.">
+   <svg id="fig3d" viewBox="0 0 400 394" role="group" aria-label="증류 장치 도면. 좌우로 끌면 돌아가고, 번호가 붙은 부품을 누르면 이동합니다.">
     <defs>
       <pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle class="dotc" cx="1" cy="1" r=".85"/></pattern>
       <pattern id="dots2" width="3" height="3" patternUnits="userSpaceOnUse"><circle class="dotc" cx="1" cy="1" r=".8"/></pattern>
     </defs>
+    <path class="guide" aria-hidden="true" d="M-8 21V3H10M390 3H408V21M408 373V391H390M10 391H-8V373"/>
+    <g class="meta" aria-hidden="true">
+      <text x="5" y="25">LABORATORY B2</text><text x="5" y="39">SCHEMATIC / 001</text>
+      <text x="304" y="25" id="metaT">35.0° C</text><circle class="meta-dot" cx="296" cy="35.6" r="2.6"/><text x="304" y="39" id="metaS">STATUS: ACTIVE</text>
+    </g>
    </svg>
    <div class="cap"><span>Fig. 1 — 증류 장치, 지하 2층</span><span><i class="bar"></i>10 cm</span></div>
   </div>
@@ -474,7 +491,10 @@ fig.addEventListener("click",e=>{if(noClick){e.stopPropagation();e.preventDefaul
   if(pressing&&dragging&&!moved&&performance.now()-pressT>280)heating=true;else if(moved)heating=false;
   heat=heating?Math.min(1,heat+dt*.9):Math.max(0,heat-dt*.45);
   bubPh+=dt*(.42+heat*1.8);dripPh+=dt*(.6+heat*1.6);
-  const hc=Math.round(heat*20)/20;if(hc!==heatCss){heatCss=hc;fig.style.setProperty("--heat",hc)}
+  const hc=Math.round(heat*20)/20;if(hc!==heatCss){heatCss=hc;fig.style.setProperty("--heat",hc);
+    /* 모서리 계기: 플라스크를 달구면 온도가 오름 */
+    const mt=document.getElementById("metaT"),ms=document.getElementById("metaS");
+    if(mt){mt.textContent=(35+hc*63).toFixed(1)+"° C";ms.textContent="STATUS: "+(hc>0?"HEATING":"ACTIVE");ms.parentNode.classList.toggle("hot-now",hc>0)}}
   if(!dragging){if(Math.abs(vel)>.0004){yaw=Math.max(-1.3,Math.min(1.3,yaw+vel));vel*=.9}else if(!touched&&!reduce)yaw=Math.sin(T*.55)*.2}
   draw();requestAnimationFrame(tick)})();
 
